@@ -7,7 +7,7 @@
 
 import { describe, expect, it } from "vitest";
 import React from "react";
-import { render } from "@test-utils";
+import { render, screen } from "@test-utils";
 
 import {
     IncomingVideoCall,
@@ -49,5 +49,15 @@ describe("DmOngoingCallTileView", () => {
             const { container } = render(<VideoCallInProgress.Component />);
             expect(container).toMatchSnapshot();
         });
+    });
+
+    it.each([
+        ["VoiceCallInProgress", VoiceCallInProgress, "Voice call"],
+        ["VideoCallInProgress", VideoCallInProgress, "Video call"],
+        ["IncomingVoiceCall", IncomingVoiceCall, "Voice call"],
+        ["OutgoingVideoCall", OutgoingVideoCall, "Video call"],
+    ])("%s gives its call icon an accessible name", (_, Story, name) => {
+        render(<Story.Component />);
+        expect(screen.getByRole("img", { name })).toBeInTheDocument();
     });
 });
