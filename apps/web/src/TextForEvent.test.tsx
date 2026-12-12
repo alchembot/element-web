@@ -882,6 +882,18 @@ describe("TextForEvent", () => {
         });
     });
 
+    describe("live location share", () => {
+        it("describes the start of a live location share", () => {
+            const event = new MatrixEvent({
+                type: "org.matrix.msc3672.beacon_info",
+                state_key: "@a:example.com",
+                sender: "@a:example.com",
+                content: { description: "", live: true, timeout: 300000 },
+            });
+            expect(textForEvent(event, mockClient)).toEqual("@a:example.com started sharing their live location");
+        });
+    });
+
     describe("hasText", () => {
         it("should return true for a known handler given an invalid event", async () => {
             const cli = stubClient();
