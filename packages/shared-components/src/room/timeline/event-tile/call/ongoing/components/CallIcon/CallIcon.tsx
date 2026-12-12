@@ -7,10 +7,11 @@
 
 import React from "react";
 
-import type { CallType } from "../../../common";
+import { CallType } from "../../../common";
 import { Flex } from "../../../../../../../core/utils/Flex";
 import styles from "./CallIcon.module.css";
 import { Icon } from "../Icon/Icon";
+import { useI18n } from "../../../../../../../core/i18n/i18nContext";
 
 interface Props {
     /**
@@ -23,9 +24,21 @@ interface Props {
  * Common call icon component that is used by ongoing call tiles.
  */
 export function CallIcon(props: Props): React.ReactNode {
+    const { translate: _t } = useI18n();
+    const label =
+        props.callType === CallType.Voice
+            ? _t("timeline|call_tile|voice_call_title")
+            : _t("timeline|call_tile|video_call_title");
     return (
         <Flex align="center" justify="center" className={styles.container}>
-            <Icon classNames={styles.icon} callType={props.callType} height={20} width={20} />
+            <Icon
+                classNames={styles.icon}
+                callType={props.callType}
+                height={20}
+                width={20}
+                role="img"
+                aria-label={label}
+            />
         </Flex>
     );
 }

@@ -15,9 +15,11 @@ exports[`RoomOngoingCallTileView > renders the tile > RoomCallIgnored 1`] = `
         style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: center; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
       >
         <svg
+          aria-label="Video call"
           class="CallIcon-module_icon"
           fill="currentColor"
           height="20"
+          role="img"
           viewBox="0 0 24 24"
           width="20"
           xmlns="http://www.w3.org/2000/svg"
@@ -163,9 +165,11 @@ exports[`RoomOngoingCallTileView > renders the tile > RoomCallJoined 1`] = `
         style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: center; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
       >
         <svg
+          aria-label="Video call"
           class="CallIcon-module_icon"
           fill="currentColor"
           height="20"
+          role="img"
           viewBox="0 0 24 24"
           width="20"
           xmlns="http://www.w3.org/2000/svg"
@@ -289,9 +293,11 @@ exports[`RoomOngoingCallTileView > renders the tile > RoomCallWithoutOtherPartic
         style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: center; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
       >
         <svg
+          aria-label="Video call"
           class="CallIcon-module_icon"
           fill="currentColor"
           height="20"
+          role="img"
           viewBox="0 0 24 24"
           width="20"
           xmlns="http://www.w3.org/2000/svg"
