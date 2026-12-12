@@ -17,6 +17,10 @@ interface Props {
      * The type of call.
      */
     callType: CallType;
+    /**
+     * Accessible name of the icon. Without it the icon is not exposed to assistive technology.
+     */
+    label?: string;
 }
 
 /**
@@ -25,7 +29,14 @@ interface Props {
 export function CallIcon(props: Props): React.ReactNode {
     return (
         <Flex align="center" justify="center" className={styles.container}>
-            <Icon classNames={styles.icon} callType={props.callType} height={20} width={20} />
+            <Icon
+                classNames={styles.icon}
+                callType={props.callType}
+                height={20}
+                width={20}
+                role={props.label && "img"}
+                aria-label={props.label}
+            />
         </Flex>
     );
 }

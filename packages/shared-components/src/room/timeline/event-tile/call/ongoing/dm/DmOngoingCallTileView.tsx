@@ -10,7 +10,7 @@ import React from "react";
 import { useViewModel, type ViewModel } from "../../../../../../core/viewmodel";
 import { TileContainer } from "../components/TileContainer/TileContainer";
 import { CallIcon } from "../components/CallIcon/CallIcon";
-import { CallDirection, type CallType } from "../../common";
+import { CallDirection, CallType } from "../../common";
 import { Flex } from "../../../../../../core/utils/Flex";
 import commonStyles from "../common.module.css";
 import { JoinButton } from "../components/JoinButton/JoinButton";
@@ -36,6 +36,7 @@ interface Props {
 export function DmOngoingCallTileView(props: Props): React.ReactNode {
     const snapshot = useViewModel(props.vm);
     const { callType, callDirection, isJoinable, isJoined, durationViewModel } = snapshot;
+    const { translate: _t } = useI18n();
     let content: React.ReactNode;
     if (snapshot.callHasOtherParticipants) {
         content = <CallJoinedContent snapshot={snapshot} />;
@@ -47,7 +48,14 @@ export function DmOngoingCallTileView(props: Props): React.ReactNode {
     return (
         <TileContainer>
             <Flex align="center" gap="var(--cpd-space-3x)" className={commonStyles.content}>
-                <CallIcon callType={callType} />
+                <CallIcon
+                    callType={callType}
+                    label={
+                        callType === CallType.Voice
+                            ? _t("timeline|call_tile|voice_call_title")
+                            : _t("timeline|call_tile|video_call_title")
+                    }
+                />
                 <Flex gap="6px" align="center" className={commonStyles.content}>
                     {content}
                 </Flex>

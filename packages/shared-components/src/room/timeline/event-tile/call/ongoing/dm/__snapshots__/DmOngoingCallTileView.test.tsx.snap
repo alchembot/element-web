@@ -15,9 +15,11 @@ exports[`DmOngoingCallTileView > renders the tile > IncomingVideoCall 1`] = `
         style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: center; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
       >
         <svg
+          aria-label="Video call"
           class="CallIcon-module_icon"
           fill="currentColor"
           height="20"
+          role="img"
           viewBox="0 0 24 24"
           width="20"
           xmlns="http://www.w3.org/2000/svg"
@@ -115,9 +117,11 @@ exports[`DmOngoingCallTileView > renders the tile > IncomingVoiceCall 1`] = `
         style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: center; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
       >
         <svg
+          aria-label="Voice call"
           class="CallIcon-module_icon"
           fill="currentColor"
           height="20"
+          role="img"
           viewBox="0 0 24 24"
           width="20"
           xmlns="http://www.w3.org/2000/svg"
@@ -215,9 +219,11 @@ exports[`DmOngoingCallTileView > renders the tile > OutgoingVideoCall 1`] = `
         style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: center; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
       >
         <svg
+          aria-label="Video call"
           class="CallIcon-module_icon"
           fill="currentColor"
           height="20"
+          role="img"
           viewBox="0 0 24 24"
           width="20"
           xmlns="http://www.w3.org/2000/svg"
@@ -315,9 +321,11 @@ exports[`DmOngoingCallTileView > renders the tile > OutgoingVoiceCall 1`] = `
         style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: center; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
       >
         <svg
+          aria-label="Voice call"
           class="CallIcon-module_icon"
           fill="currentColor"
           height="20"
+          role="img"
           viewBox="0 0 24 24"
           width="20"
           xmlns="http://www.w3.org/2000/svg"
@@ -415,9 +423,11 @@ exports[`DmOngoingCallTileView > renders the tile > VideoCallInProgress 1`] = `
         style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: center; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
       >
         <svg
+          aria-label="Video call"
           class="CallIcon-module_icon"
           fill="currentColor"
           height="20"
+          role="img"
           viewBox="0 0 24 24"
           width="20"
           xmlns="http://www.w3.org/2000/svg"
@@ -516,9 +526,11 @@ exports[`DmOngoingCallTileView > renders the tile > VoiceCallInProgress 1`] = `
         style="--mx-flex-display: flex; --mx-flex-direction: row; --mx-flex-align: center; --mx-flex-justify: center; --mx-flex-gap: 0; --mx-flex-wrap: nowrap;"
       >
         <svg
+          aria-label="Voice call"
           class="CallIcon-module_icon"
           fill="currentColor"
           height="20"
+          role="img"
           viewBox="0 0 24 24"
           width="20"
           xmlns="http://www.w3.org/2000/svg"
