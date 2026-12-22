@@ -64,4 +64,17 @@ describe("PlainTextExport", () => {
         const output = await exporter.testCreateOutput(events);
         expect(output).toBe(expectedMessage);
     });
+
+    it("should include the start of a live location share", async () => {
+        const event = new MatrixEvent({
+            type: "org.matrix.msc3672.beacon_info",
+            state_key: "@alice:example.com",
+            content: { live: true, timeout: 300000 },
+            sender: "@alice:example.com",
+            origin_server_ts: 1618593600000,
+        });
+        const exporter = new TestablePlainTextExporter(stubRoom, ExportType.Timeline, stubOptions, () => {});
+        const output = await exporter.testCreateOutput([event]);
+        expect(output).toContain("@alice:example.com started sharing their live location");
+    });
 });
