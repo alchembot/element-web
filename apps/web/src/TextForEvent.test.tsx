@@ -882,6 +882,28 @@ describe("TextForEvent", () => {
         });
     });
 
+    describe("textForBeaconInfoEvent()", () => {
+        const beaconInfoEvent = (type: string, live: boolean): MatrixEvent =>
+            new MatrixEvent({
+                type,
+                state_key: "@a:example.com",
+                sender: "@a:example.com",
+                content: { live, timeout: 300000 },
+            });
+
+        it.each(["m.beacon_info", "org.matrix.msc3672.beacon_info"])("describes the start of a share (%s)", (type) => {
+            expect(textForEvent(beaconInfoEvent(type, true), mockClient)).toEqual(
+                "@a:example.com started sharing their live location",
+            );
+        });
+
+        it("has no text for the end of a share", () => {
+            const event = beaconInfoEvent("org.matrix.msc3672.beacon_info", false);
+            expect(textForEvent(event, mockClient)).toEqual("");
+            expect(hasText(event, mockClient)).toBe(false);
+        });
+    });
+
     describe("hasText", () => {
         it("should return true for a known handler given an invalid event", async () => {
             const cli = stubClient();
