@@ -23,12 +23,13 @@ import {
     RoomMember,
     type MatrixClient,
     ClientEvent,
+    UNSTABLE_ELEMENT_FUNCTIONAL_USERS,
 } from "matrix-js-sdk/src/matrix";
 import { KnownMembership } from "matrix-js-sdk/src/types";
 import { CryptoEvent, UserVerificationStatus } from "matrix-js-sdk/src/crypto-api";
 import { act, getByLabelText, getByText, render, type RenderOptions, screen, waitFor } from "test-utils-rtl";
 import userEvent from "@testing-library/user-event";
-import { filterConsole, setupAsyncStoreWithClient, stubClient } from "test-utils";
+import { filterConsole, mkEvent, mkMembership, setupAsyncStoreWithClient, stubClient } from "test-utils";
 
 import RoomHeader from "./RoomHeader";
 import DMRoomMap from "../../../../utils/DMRoomMap";
@@ -453,6 +454,41 @@ describe("RoomHeader", () => {
 
             await user.click(videoCallButton);
             expect(dispatcherSpy).toHaveBeenCalledWith(expect.objectContaining({ view_call: true }));
+        });
+
+        it("offers a voice call to two people when the third member is a functional member", async () => {
+            mockRoomMembers(room, 3);
+            SdkConfig.add({
+                element_call: {
+                    use_exclusively: true,
+                },
+            });
+            vi.spyOn(room.currentState, "mayClientSendStateEvent").mockReturnValue(true);
+
+            render(<RoomHeader room={room} />, getWrapper());
+            expect(screen.getByRole("button", { name: "Video call" })).toBeInTheDocument();
+            expect(screen.queryByRole("button", { name: "Voice call" })).not.toBeInTheDocument();
+
+            act(() => {
+                room.currentState.setStateEvents([
+                    mkMembership({
+                        event: true,
+                        room: ROOM_ID,
+                        user: "@user-2:example.org",
+                        mship: KnownMembership.Join,
+                    }),
+                    mkEvent({
+                        event: true,
+                        type: UNSTABLE_ELEMENT_FUNCTIONAL_USERS.name,
+                        room: ROOM_ID,
+                        user: "@user-2:example.org",
+                        skey: "",
+                        content: { service_members: ["@user-2:example.org"] },
+                    }),
+                ]);
+            });
+
+            expect(screen.getByRole("button", { name: "Voice call" })).toBeInTheDocument();
         });
 
         describe("while connected to a call", () => {
