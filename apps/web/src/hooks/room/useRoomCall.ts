@@ -7,6 +7,7 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import { EventType, type Room } from "matrix-js-sdk/src/matrix";
+import { KnownMembership } from "matrix-js-sdk/src/types";
 import { isUnstableLivekitTransport } from "matrix-js-sdk/src/matrixrtc";
 import { CallType } from "matrix-js-sdk/src/webrtc/call";
 import { type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
@@ -21,6 +22,7 @@ import { WidgetType } from "../../widgets/WidgetType";
 import { useCall, useConnectionState, useParticipantCount } from "../useCall";
 import { useRoomMemberCount } from "../useRoomMembers";
 import { ConnectionState } from "../../models/Call";
+import { getFunctionalMembers } from "../../utils/room/getFunctionalMembers";
 import { placeCall } from "../../utils/room/placeCall";
 import { WidgetLayoutStore } from "../../stores/widgets/WidgetLayoutStore";
 import { useRoomState } from "../useRoomState";
@@ -166,7 +168,16 @@ export const useRoomCall = (
     }, [participantCount, groupCall]);
 
     // room
-    const memberCount = useRoomMemberCount(room);
+    const joinedMemberCount = useRoomMemberCount(room);
+    // Functional members (e.g. bots) are not people to call, so a DM with one in it is still a DM
+    const functionalMemberCount = useRoomState(
+        room,
+        () =>
+            [...new Set(getFunctionalMembers(room))].filter(
+                (userId) => room.getMember(userId)?.membership === KnownMembership.Join,
+            ).length,
+    );
+    const memberCount = joinedMemberCount - functionalMemberCount;
 
     const [mayEditWidgets, mayCreateElementCallState, maySendSlotState, isSlotClosed] = useRoomState(room, () => [
         room.currentState.mayClientSendStateEvent("im.vector.modular.widgets", room.client),
