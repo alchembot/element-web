@@ -12,6 +12,7 @@ import { vi, describe, it, expect, beforeEach, afterEach, type MockedObject } fr
 import { logger } from "matrix-js-sdk/src/logger";
 import * as MatrixJs from "matrix-js-sdk/src/matrix";
 import { decodeBase64, encodeUnpaddedBase64 } from "matrix-js-sdk/src/matrix";
+import { sleep } from "matrix-js-sdk/src/utils";
 import * as encryptAESSecretStorageItemModule from "matrix-js-sdk/src/utils/encryptAESSecretStorageItem";
 import {
     flushPromises,
@@ -24,6 +25,7 @@ import {
 import StorageEvictedDialog from "./components/views/dialogs/StorageEvictedDialog";
 import * as Lifecycle from "./Lifecycle";
 import { MatrixClientPeg } from "./MatrixClientPeg";
+import { overwriteAccountAuth } from "./modules/Auth.ts";
 import Modal from "./Modal";
 import * as StorageAccess from "./utils/StorageAccess";
 import { idbSave } from "./utils/StorageAccess";
@@ -1021,6 +1023,85 @@ describe("Lifecycle", () => {
             );
 
             expect(MatrixClientPeg.unset).not.toHaveBeenCalled();
+        });
+
+        describe("via overwriteAccountAuth", () => {
+            const accountInfo = {
+                homeserverUrl,
+                userId: "@bob:server.org",
+                deviceId: "def456",
+                accessToken: "bob-access-token",
+            };
+
+            beforeEach(() => {
+                vi.spyOn(createMatrixClientModule, "createClientWithCreds").mockReturnValue(mockClient);
+            });
+
+            it("should resolve for its own login, not for a stored session being restored", async () => {
+                initIdbMock(idbStorageSession());
+                for (const [key, value] of Object.entries(localStorageSession)) localStorage.setItem(key, value);
+
+                // Hold both logins, so that the restore finishes first
+                const consistent = {
+                    healthy: true,
+                    dataInLocalStorage: true,
+                    dataInCryptoStore: true,
+                    cryptoInited: true,
+                };
+                const restoreGate = Promise.withResolvers<typeof consistent>();
+                const loginGate = Promise.withResolvers<typeof consistent>();
+                const checkConsistency = vi
+                    .spyOn(StorageManager, "checkConsistency")
+                    .mockReturnValueOnce(restoreGate.promise)
+                    .mockReturnValueOnce(loginGate.promise);
+
+                const restore = Lifecycle.loadSession();
+                await vi.waitFor(() => expect(checkConsistency).toHaveBeenCalledTimes(1));
+                const signedInAs = overwriteAccountAuth(accountInfo).then(() => localStorage.getItem("mx_user_id"));
+                restoreGate.resolve(consistent);
+                await restore;
+                await flushPromises();
+                loginGate.resolve(consistent);
+                // Let both logins finish, so that neither runs on into the next test
+                await vi.waitFor(() => expect(MatrixClientPeg.start).toHaveBeenCalledTimes(2));
+
+                expect(await signedInAs).toEqual(accountInfo.userId);
+            });
+
+            it("should not start a login while another is in progress", async () => {
+                initIdbMock();
+                await Lifecycle.loadSession();
+                const firstStart = Promise.withResolvers<void>();
+                vi.spyOn(MatrixClientPeg, "start").mockReturnValueOnce(firstStart.promise);
+
+                const first = overwriteAccountAuth(accountInfo);
+                await vi.waitFor(() => expect(MatrixClientPeg.start).toHaveBeenCalledTimes(1));
+                const second = overwriteAccountAuth({ ...accountInfo, userId: "@carol:server.org" });
+                await sleep(50);
+                const clientsCreated = vi.mocked(createMatrixClientModule.createClientWithCreds).mock.calls.length;
+
+                firstStart.resolve();
+                await Promise.all([first, second]);
+                expect(clientsCreated).toBe(1);
+            });
+
+            it("should reject if the login fails", async () => {
+                initIdbMock();
+                await Lifecycle.loadSession();
+                vi.mocked(createMatrixClientModule.createClientWithCreds).mockImplementation(() => {
+                    throw new Error("login failed");
+                });
+
+                const outcome = await Promise.race([
+                    overwriteAccountAuth(accountInfo).then(
+                        () => "resolved",
+                        () => "rejected",
+                    ),
+                    sleep(500).then(() => "pending"),
+                ]);
+
+                expect(outcome).toBe("rejected");
+            });
         });
     });
 });
